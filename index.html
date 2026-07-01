@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en" style="color-scheme:dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Our Universe ❤️</title>
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #06080f;
+  --bg2: #0c1020;
+  --bg3: #121830;
+  --gold: #c9a96e;
+  --gold2: #e8c98a;
+  --cream: #f0ece4;
+  --muted: rgba(240,236,228,0.55);
+  --glass: rgba(255,255,255,0.04);
+  --border: rgba(255,255,255,0.08);
+  --aurora1: #6b7fff;
+  --aurora2: #ff7eb3;
+  --memorial: rgba(255,182,193,0.12);
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg) !important;
+  color: var(--cream);
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3,.serif { font-family: 'Cormorant Garamond', serif; }
+
+#canvas-bg { position:fixed;inset:0;z-index:0;pointer-events:none; }
+#particles  { position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden; }
+
+.star {
+  position:absolute;border-radius:50%;background:#fff;
+  animation:twinkle var(--d,4s) ease-in-out infinite alternate;
+}
+@keyframes twinkle{from{opacity:.1}to{opacity:var(--op,.9)}}
+
+.firefly {
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  background:var(--gold2);box-shadow:0 0 8px 3px var(--gold);
+  animation:flypath var(--d,14s) ease-in-out infinite;opacity:0;
+}
+@keyframes flypath{
+  0%{transform:translate(0,0);opacity:0}
+  10%{opacity:.9}50%{transform:translate(var(--tx,40px),var(--ty,-60px));opacity:.6}
+  90%{opacity:.8}100%{transform:translate(var(--tx2,-20px),var(--ty2,-100px));opacity:0}
+}
+
+/* NAV */
+nav {
+  position:fixed;top:0;left:0;right:0;z-index:90;
+  display:flex;justify-content:center;align-items:center;gap:30px;padding:20px 0;
+  background:linear-gradient(to bottom,rgba(6,8,15,.96) 0%,transparent 100%);
+  backdrop-filter:blur(12px);
+}
+nav a{color:var(--muted);text-decoration:none;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;transition:.3s}
+nav a:hover{color:var(--gold2)}
+
+/* SECTIONS */
+section{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:130px 10vw}
+
+/* HERO */
+#hero{align-items:center;text-align:center}
+.eyebrow{display:inline-block;font-size:.63rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:26px;padding:8px 20px;border:1px solid rgba(201,169,110,.25);border-radius:40px;background:rgba(201,169,110,.06)}
+.hero-title{font-size:clamp(3.8rem,11vw,9rem);font-weight:300;line-height:.95;letter-spacing:-.02em;background:linear-gradient(140deg,var(--cream) 0%,var(--gold2) 40%,var(--aurora2) 80%);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:26px}
+.hero-sub{font-size:clamp(.82rem,1.3vw,.95rem);max-width:440px;color:var(--muted);line-height:1.85;margin:0 auto 50px}
+.scroll-cue{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:.62rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);animation:bounce 2.4s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+
+/* CHAPTERS */
+.chapter-num{font-size:.58rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:13px;display:block}
+.chapter h2{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:300;max-width:620px;line-height:1.1;margin-bottom:20px}
+.chapter .lede{max-width:500px;color:var(--muted);font-size:.88rem;line-height:1.9}
+.chapter-layout{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;margin-top:56px}
+.chapter-layout.reverse{direction:rtl}
+.chapter-layout.reverse>*{direction:ltr}
+
+/* PHOTO FRAMES */
+.photo-frame{aspect-ratio:4/5;border-radius:20px;background:linear-gradient(135deg,var(--bg2),var(--bg3));border:1px solid var(--border);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.6)}
+.photo-frame img{width:100%;height:100%;object-fit:cover;border-radius:20px;display:block}
+.photo-label{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(6,8,15,.75);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:8px;padding:7px 16px;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);white-space:nowrap;z-index:2}
+
+/* INFO CHIPS */
+.info-chip{background:var(--glass);border:1px solid var(--border);border-radius:12px;padding:16px 20px}
+.chip-label{font-size:.55rem;letter-spacing:.22em;color:var(--gold);text-transform:uppercase;display:block;margin-bottom:6px}
+
+/* DIVIDER */
+.divider{width:1px;height:72px;background:linear-gradient(to bottom,transparent,var(--gold),transparent);margin:0 auto;position:relative;z-index:10}
+
+/* QUOTE BLOCK */
+.quote-block{background:var(--glass);border:1px solid var(--border);border-left:2px solid var(--gold);border-radius:0 14px 14px 0;padding:22px 26px;max-width:380px;margin-top:26px}
+.quote-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.18rem;color:var(--muted);line-height:1.6}
+
+/* CH3 GENERATED VISUAL */
+#ch3-visual{aspect-ratio:4/5;border-radius:20px;background:linear-gradient(135deg,#0d1128,#1a2050);border:1px solid var(--border);position:relative;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.6)}
+#ch3-canvas{width:100%;height:100%;border-radius:20px}
+.ch3-overlay{position:absolute;bottom:0;left:0;right:0;padding:28px 24px;background:linear-gradient(to top,rgba(6,8,15,.9) 0%,transparent 100%)}
+.ch3-caption{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:rgba(240,236,228,.7)}
+
+/* FAV MEMORIES GRID */
+.memories-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:860px;margin-top:50px}
+.memories-grid .photo-frame{aspect-ratio:3/4}
+.memories-grid .photo-frame:nth-child(2){margin-top:38px}
+
+/* OUR FAMILY */
+#family{display:block;text-align:center;padding-bottom:60px}
+.pet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;max-width:1100px;margin:60px auto 0}
+.pet-card{background:var(--glass);border:1px solid var(--border);border-radius:24px;overflow:hidden;cursor:pointer;backdrop-filter:blur(10px);transition:transform .4s cubic-bezier(.23,1,.32,1),box-shadow .4s ease,border-color .4s ease}
+.pet-card:hover{transform:translateY(-12px) scale(1.02);box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 40px rgba(201,169,110,.08);border-color:rgba(201,169,110,.28)}
+.pet-card-img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pet-card-body{padding:20px 18px}
+.pet-name{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600}
+.pet-breed{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-top:4px}
+.pet-tap{margin-top:10px;font-size:.65rem;color:var(--muted);opacity:.5}
+
+/* MEMORIAL CARD */
+.memorial-card{background:linear-gradient(135deg,rgba(255,182,193,.07),rgba(255,182,193,.03));border:1px solid rgba(255,182,193,.18);border-radius:24px;overflow:hidden;cursor:pointer;backdrop-filter:blur(10px);transition:transform .4s cubic-bezier(.23,1,.32,1),box-shadow .4s ease}
+.memorial-card:hover{transform:translateY(-12px) scale(1.02);box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 40px rgba(255,182,193,.12)}
+.memorial-badge{position:absolute;top:12px;right:12px;background:rgba(255,182,193,.15);border:1px solid rgba(255,182,193,.3);border-radius:20px;padding:4px 12px;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:#ffb6c1;z-index:2}
+
+/* ANNIVERSARY */
+#anni{align-items:center;text-align:center;background:radial-gradient(ellipse at center,rgba(201,169,110,.07) 0%,transparent 60%)}
+.anni-date{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,8vw,6.5rem);font-weight:300;background:linear-gradient(120deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1;margin-bottom:14px}
+.anni-label{font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:30px;display:block}
+.anni-text{max-width:560px;color:var(--muted);font-size:.9rem;line-height:1.9;margin:0 auto}
+
+/* PET MODAL */
+.modal-bg{position:fixed;inset:0;z-index:200;background:rgba(6,8,15,.9);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:24px}
+.modal-bg.open{display:flex}
+.modal{background:linear-gradient(160deg,var(--bg2),var(--bg));border:1px solid var(--border);border-radius:28px;max-width:520px;width:100%;overflow:hidden;position:relative;box-shadow:0 60px 120px rgba(0,0,0,.7);animation:modalIn .4s cubic-bezier(.23,1,.32,1)}
+.modal.memorial-modal{border-color:rgba(255,182,193,.2)}
+@keyframes modalIn{from{opacity:0;transform:scale(.92) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.modal-body{padding:32px 36px 36px}
+.m-name{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600;margin-bottom:4px}
+.m-role{font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:18px;display:block}
+.m-bio{color:var(--muted);font-size:.86rem;line-height:1.85}
+.m-facts{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m-fact{background:var(--glass);border:1px solid var(--border);border-radius:12px;padding:13px 14px}
+.m-fact .flabel{color:var(--gold);font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;display:block;margin-bottom:5px}
+.m-fact span:last-child{font-size:.8rem}
+.close-btn{position:absolute;top:16px;right:18px;background:rgba(6,8,15,.7);backdrop-filter:blur(6px);border:1px solid var(--border);color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;z-index:10}
+.close-btn:hover{color:var(--cream)}
+
+/* ENDING */
+#ending{align-items:center;text-align:center;background:radial-gradient(ellipse at center bottom,rgba(107,127,255,.1) 0%,transparent 65%)}
+.pets-parade{font-size:1.6rem;letter-spacing:.3em;margin-bottom:34px}
+#ending h2{font-size:clamp(1.4rem,2.6vw,2.1rem);font-weight:300;max-width:680px;margin:0 auto;line-height:1.75;color:var(--muted)}
+#ending h2 em{font-style:italic;color:var(--cream)}
+.cta-btn{margin-top:50px;display:inline-flex;align-items:center;gap:10px;padding:18px 42px;border-radius:60px;cursor:pointer;background:linear-gradient(120deg,var(--gold) 0%,var(--gold2) 100%);color:#1a1206;font-family:'Inter',sans-serif;font-size:.78rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;border:none;box-shadow:0 0 40px rgba(201,169,110,.35),0 12px 30px rgba(0,0,0,.3);transition:all .35s cubic-bezier(.23,1,.32,1)}
+.cta-btn:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 0 60px rgba(201,169,110,.55),0 20px 40px rgba(0,0,0,.4)}
+
+/* FINALE */
+#finale{position:fixed;inset:0;z-index:300;background:var(--bg);pointer-events:none;opacity:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px;transition:opacity .9s ease}
+#finale.active{opacity:1;pointer-events:all}
+#finale h2{font-family:'Cormorant Garamond',serif;font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:300;max-width:640px;line-height:1.65;background:linear-gradient(130deg,var(--cream),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#finale .finale-pets{font-size:1.8rem;letter-spacing:.28em;margin-bottom:32px}
+#finale-hearts,#finale-fw{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fheart{position:absolute;font-size:var(--s,1.2rem);bottom:-60px;left:var(--x,50%);opacity:0;animation:riseHeart var(--d,4s) var(--dl,0s) ease-in forwards}
+@keyframes riseHeart{0%{opacity:0;transform:translateY(0) scale(.5)}20%{opacity:1}80%{opacity:.8}100%{opacity:0;transform:translateY(-90vh) scale(1.1) rotate(var(--r,10deg))}}
+.spark{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--c,var(--gold));opacity:0;left:var(--x,50%);top:var(--y,40%);animation:spark var(--d,.8s) var(--dl,0s) ease-out forwards}
+@keyframes spark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx,20px),var(--ty,-40px)) scale(0)}}
+.close-finale{margin-top:40px;background:var(--glass);border:1px solid var(--border);color:var(--muted);padding:12px 28px;border-radius:40px;font-family:inherit;font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:.3s}
+.close-finale:hover{color:var(--cream)}
+
+/* GATE */
+#gate{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;transition:opacity .8s ease,visibility .8s ease}
+#gate.gone{opacity:0;visibility:hidden;pointer-events:none}
+.gate-inner{max-width:580px;width:100%}
+.gate-step{display:none}
+.gate-step.active{display:block;animation:fadeUp .5s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.gate-label{font-size:.58rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin-bottom:18px;display:block}
+.gate-q{font-family:'Cormorant Garamond',serif;font-size:clamp(1.7rem,5vw,2.7rem);font-weight:300;line-height:1.25;margin-bottom:14px}
+.gate-hint{font-size:.82rem;color:var(--muted);margin-bottom:34px;line-height:1.75}
+.gate-opts{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:0 auto}
+.gate-opt{background:var(--glass);border:1px solid var(--border);color:var(--cream);padding:16px 24px;border-radius:14px;font-family:'Inter',sans-serif;font-size:.83rem;text-align:left;cursor:pointer;transition:.25s;backdrop-filter:blur(6px);display:flex;align-items:center;gap:12px}
+.gate-opt:hover{background:rgba(201,169,110,.08);border-color:rgba(201,169,110,.35);transform:translateX(5px)}
+.opt-icon{font-size:1.05rem;flex-shrink:0}
+.gate-progress{display:flex;gap:8px;justify-content:center;margin-top:42px}
+.gate-dot{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.18);transition:.4s}
+.gate-dot.on{background:var(--gold);width:26px}
+.gate-final-emoji{font-size:3.5rem;margin-bottom:18px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.skip-gate{position:absolute;bottom:22px;right:26px;font-size:.63rem;letter-spacing:.12em;color:var(--muted);cursor:pointer;opacity:.4;transition:.2s}
+.skip-gate:hover{opacity:.9}
+
+footer{position:relative;z-index:10;text-align:center;padding:48px;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(240,236,228,.2);border-top:1px solid var(--border)}
+
+@media(max-width:900px){
+  .chapter-layout{grid-template-columns:1fr;gap:36px;direction:ltr !important}
+  .memories-grid{grid-template-columns:1fr 1fr}
+  .memories-grid .photo-frame:nth-child(2){margin-top:0}
+}
+@media(max-width:600px){
+  section{padding:100px 6vw}
+  nav{display:none}
+  .pet-grid{grid-template-columns:repeat(2,1fr)}
+  .memories-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<canvas id="canvas-bg"></canvas>
+<div id="particles"></div>
+
+<!-- ═══════════ GATE ═══════════ -->
+<div id="gate">
+  <span class="skip-gate" onclick="skipGate()">skip &rarr;</span>
+  <div class="gate-inner">
+    <div class="gate-step active" id="gs0">
+      <div class="gate-label">A private entrance</div>
+      <div class="gate-q">I built you something.</div>
+      <div class="gate-hint">A place that holds everything — every memory, every laugh, and every single one of our little angels. But first, a few questions. Just for us.</div>
+      <div class="gate-opts">
+        <button class="gate-opt" onclick="gotoStep(1)"><span class="opt-icon">✨</span> I'm ready to remember everything</button>
+      </div>
+    </div>
+    <div class="gate-step" id="gs1">
+      <div class="gate-label">Question 1 of 4</div>
+      <div class="gate-q">What was the first thing you noticed about me?</div>
+      <div class="gate-hint">There's no wrong answer. Every answer is ours.</div>
+      <div class="gate-opts">
+        <button class="gate-opt" onclick="gotoStep(2)"><span class="opt-icon">👀</span> The way you looked at me</button>
+        <button class="gate-opt" onclick="gotoStep(2)"><span class="opt-icon">😊</span> Your smile — immediately</button>
+        <button class="gate-opt" onclick="gotoStep(2)"><span class="opt-icon">🗣️</span> The way you laughed</button>
+        <button class="gate-opt" onclick="gotoStep(2)"><span class="opt-icon">💫</span> I can't explain it — I just knew</button>
+      </div>
+    </div>
+    <div class="gate-step" id="gs2">
+      <div class="gate-label">Question 2 of 4</div>
+      <div class="gate-q">Do you remember how we first met?</div>
+      <div class="gate-hint">September 9, 2024. A group chat. Rangsit University. The beginning of everything.</div>
+      <div class="gate-opts">
+        <button class="gate-opt" onclick="gotoStep(3)"><span class="opt-icon">📱</span> You added me to the ILE group — I remember</button>
+        <button class="gate-opt" onclick="gotoStep(3)"><span class="opt-icon">🎓</span> It started at RSU — best thing that place gave us</button>
+        <button class="gate-opt" onclick="gotoStep(3)"><span class="opt-icon">😄</span> A friend told you to add me... lucky friend</button>
+        <button class="gate-opt" onclick="gotoStep(3)"><span class="opt-icon">💌</span> I'll never forget that day</button>
+      </div>
+    </div>
+    <div class="gate-step" id="gs3">
+      <div class="gate-label">Question 3 of 4</div>
+      <div class="gate-q">Which of our babies made you fall in love first?</div>
+      <div class="gate-hint">Eight little hearts — all completely devoted to you.</div>
+      <div class="gate-opts">
+        <button class="gate-opt" onclick="gotoStep(4)"><span class="opt-icon">🐕</span> The tiny Chihuahua — smallest but loudest</button>
+        <button class="gate-opt" onclick="gotoStep(4)"><span class="opt-icon">🦮</span> The Golden — sunshine in dog form</button>
+        <button class="gate-opt" onclick="gotoStep(4)"><span class="opt-icon">🐱</span> The cats judged me and I respected it</button>
+        <button class="gate-opt" onclick="gotoStep(4)"><span class="opt-icon">🐾</span> All of them — the chaos was love</button>
+      </div>
+    </div>
+    <div class="gate-step" id="gs4">
+      <div class="gate-label">Question 4 of 4</div>
+      <div class="gate-q">What are you feeling right now?</div>
+      <div class="gate-hint">Whatever it is — it's the right answer.</div>
+      <div class="gate-opts">
+        <button class="gate-opt" onclick="gotoFinal()"><span class="opt-icon">🥹</span> Overwhelmed (in the best way)</button>
+        <button class="gate-opt" onclick="gotoFinal()"><span class="opt-icon">💛</span> Grateful</button>
+        <button class="gate-opt" onclick="gotoFinal()"><span class="opt-icon">😍</span> In love, obviously</button>
+        <button class="gate-opt" onclick="gotoFinal()"><span class="opt-icon">🤫</span> Trying not to cry</button>
+      </div>
+    </div>
+    <div class="gate-step" id="gs5">
+      <div class="gate-final-emoji">💖</div>
+      <div class="gate-q">That's all I needed to know.</div>
+      <div class="gate-hint">Every answer was the right one — because it came from you.<br>This is everything. This is us.<br>Welcome to Our Universe.</div>
+      <div class="gate-opts">
+        <button class="gate-opt" onclick="enterSite()" style="justify-content:center;font-size:.9rem;padding:20px 28px;border-color:rgba(201,169,110,.4)">
+          <span class="opt-icon">🌙</span> Enter Our Story →
+        </button>
+      </div>
+    </div>
+    <div class="gate-progress" id="gProg"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero">Welcome</a>
+  <a href="#ch1">Meeting</a>
+  <a href="#ch2">First Talk</a>
+  <a href="#ch3">Early Days</a>
+  <a href="#ch4">First Date</a>
+  <a href="#ch5">Memories</a>
+  <a href="#family">Family</a>
+  <a href="#anni">Anniversary</a>
+  <a href="#ending">Forever</a>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section id="hero">
+  <div class="eyebrow">A love story, in progress ❤️</div>
+  <h1 class="hero-title">Our Universe</h1>
+  <p class="hero-sub">Every chapter of us — every laugh, every paw print, every quiet night that felt like magic. This is all of it.</p>
+  <div class="scroll-cue"><span>↓</span> scroll to begin</div>
+</section>
+
+<!-- ═══════════ CH 1 ═══════════ -->
+<section id="ch1" class="chapter">
+  <span class="chapter-num">Chapter One</span>
+  <h2>Our First Meeting</h2>
+  <p class="lede">September 9, 2024. A group chat at Rangsit University changed everything. A friend told me to add you to the ILE group — and just like that, it began.</p>
+  <div class="chapter-layout">
+    <div>
+      <p style="color:var(--muted);line-height:1.9;font-size:.87rem;max-width:430px">
+        It didn't start with a dramatic moment or a perfectly planned introduction. It started with a message, a group, a stranger who didn't stay a stranger for long. Sometimes the most important chapters begin with the smallest gestures — a friend saying "add her." And everything after that became ours.
+      </p>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:28px">
+        <div class="info-chip"><span class="chip-label">Date</span>September 9, 2024</div>
+        <div class="info-chip"><span class="chip-label">Place</span>Rangsit University</div>
+        <div class="info-chip"><span class="chip-label">How</span>ILE Group Chat</div>
+      </div>
+    </div>
+    <div class="photo-frame">
+      <img src="images/how do we meet.jpg" alt="How we met">
+      <div class="photo-label">September 9, 2024</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ CH 2 ═══════════ -->
+<section id="ch2" class="chapter">
+  <span class="chapter-num">Chapter Two</span>
+  <h2>Our First Conversation</h2>
+  <p class="lede">The first real exchange — where something shifted. The moment a chat stopped being small talk and started being something else entirely.</p>
+  <div class="chapter-layout reverse">
+    <div>
+      <p style="color:var(--muted);line-height:1.9;font-size:.87rem;max-width:430px">
+        There's always a moment in the first conversation where you realize — this person is different. Maybe it was how you responded, or what you asked, or the fact that neither of us wanted to stop. Whatever it was, it landed.
+      </p>
+      <div class="quote-block">
+        <div class="quote-text">"Some conversations don't end — they just continue in a different form."</div>
+      </div>
+    </div>
+    <div class="photo-frame">
+      <img src="images/first conversation.jpg" alt="First conversation">
+      <div class="photo-label">Our First Conversation</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ CH 3 ═══════════ -->
+<section id="ch3" class="chapter">
+  <span class="chapter-num">Chapter Three</span>
+  <h2>Getting To Know You</h2>
+  <p class="lede">The in-between days. Late-night texts, inside jokes forming in real time, questions asked just to keep talking. The quiet, electric part before everything became official.</p>
+  <div class="chapter-layout">
+    <div>
+      <p style="color:var(--muted);line-height:1.9;font-size:.87rem;max-width:430px">
+        These are the days no one photographs but no one forgets. The messages that arrived too fast to pretend you weren't waiting. The calls that ended at 3am and still didn't feel long enough.
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:360px;margin-top:26px">
+        <div class="info-chip" style="text-align:center"><div style="font-size:1.3rem;margin-bottom:6px">🌙</div><div style="font-size:.7rem;color:var(--muted)">Late nights</div></div>
+        <div class="info-chip" style="text-align:center"><div style="font-size:1.3rem;margin-bottom:6px">😂</div><div style="font-size:.7rem;color:var(--muted)">First inside jokes</div></div>
+        <div class="info-chip" style="text-align:center"><div style="font-size:1.3rem;margin-bottom:6px">🦋</div><div style="font-size:.7rem;color:var(--muted)">That nervous feeling</div></div>
+        <div class="info-chip" style="text-align:center"><div style="font-size:1.3rem;margin-bottom:6px">💌</div><div style="font-size:.7rem;color:var(--muted)">Talking every day</div></div>
+      </div>
+    </div>
+    <!-- Generated starry night visual for ch3 -->
+    <div id="ch3-visual">
+      <canvas id="ch3-canvas"></canvas>
+      <div class="ch3-overlay">
+        <div class="quote-text">"Every message felt like a little more of you."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ CH 4 ═══════════ -->
+<section id="ch4" class="chapter">
+  <span class="chapter-num">Chapter Four</span>
+  <h2>Our First Date</h2>
+  <p class="lede">The Conjuring: The Last Rites. A movie theater. Just the two of us — and an entire empty theater that felt like it was made only for that night.</p>
+  <div class="chapter-layout reverse">
+    <div>
+      <p style="color:var(--muted);line-height:1.9;font-size:.87rem;max-width:430px">
+        No one else in the theater. Just darkness, a horror movie, and the two of us. Every jump scare was an excuse to hold on a little tighter. By the time the credits rolled, neither of us wanted to leave — not because of the film, but because of what was happening in that empty room that belonged entirely to us.
+      </p>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:26px">
+        <div class="info-chip"><span class="chip-label">Film</span>The Conjuring: The Last Rites</div>
+        <div class="info-chip"><span class="chip-label">Audience</span>Just us two</div>
+      </div>
+      <div class="quote-block" style="margin-top:20px">
+        <div class="quote-text">"An entire theater, empty — and the only thing I noticed was you."</div>
+      </div>
+    </div>
+    <div class="photo-frame">
+      <img src="images/first date.jpg" alt="First date">
+      <div class="photo-label">Our First Date</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ CH 5 ═══════════ -->
+<section id="ch5" class="chapter">
+  <span class="chapter-num">Chapter Five</span>
+  <h2>Favorite Memories</h2>
+  <p class="lede">Not the big ones — the ones that live between them. The random moments, the candid laughs, the ones we'll remember when we're old.</p>
+  <div class="memories-grid">
+    <div class="photo-frame">
+      <img src="images/fav memories1.jpg" alt="Favorite memory 1">
+      <div class="photo-label">Memory One</div>
+    </div>
+    <div class="photo-frame">
+      <img src="images/fav memories2.jpg" alt="Favorite memory 2">
+      <div class="photo-label">Memory Two</div>
+    </div>
+    <div class="photo-frame">
+      <img src="images/fav memories3.jpg" alt="Favorite memory 3">
+      <div class="photo-label">Memory Three</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ FAMILY ═══════════ -->
+<section id="family">
+  <span class="chapter-num" style="display:block;text-align:center">Chapter Six</span>
+  <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,5vw,3.8rem);font-weight:300;text-align:center;margin:0 auto 16px">Our Little Family</h2>
+  <p class="lede" style="margin:0 auto;text-align:center">Eight souls — five dogs, two cats, and one angel watching over all of us. Tap each card to meet them properly.</p>
+  <div class="pet-grid" id="petGrid"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ ANNIVERSARY ═══════════ -->
+<section id="anni">
+  <div class="eyebrow">A date to remember</div>
+  <div class="anni-date">19 · 09 · 2025</div>
+  <span class="anni-label">Our Anniversary</span>
+  <p class="anni-text">
+    One year of everything — the laughs, the late nights, the quiet mornings, the seven little paws and one angel watching from above. Every day with you has been its own kind of beautiful. Here's to every year after this one.
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ ENDING ═══════════ -->
+<section id="ending">
+  <div class="pets-parade">🐕 🦮 🐕‍🦺 🐩 🐶 🐱 🐈 ✨</div>
+  <h2>
+    <em>"Love isn't just about the two of us."</em><br>
+    It's every laugh, every adventure, every cuddle, every little paw print — and every angel who left paw prints on our hearts. Together, we've built not just a relationship, but a beautiful family.
+    <br><br>
+    <em>I love you. Always, and forever. ❤️</em>
+  </h2>
+  <button class="cta-btn" onclick="startFinale()">❤️ Let's Keep Writing Our Story Together</button>
+</section>
+
+<footer>Made with love &nbsp;·&nbsp; Our Universe &nbsp;·&nbsp; 09.09.2024 → Forever ❤️</footer>
+
+<!-- PET MODAL -->
+<div class="modal-bg" id="petModal">
+  <div class="modal" id="modalCard">
+    <button class="close-btn" onclick="closeModal()">✕</button>
+    <img id="mImg" src="" alt="" class="modal-img" style="display:none">
+    <div class="modal-body">
+      <div class="m-name" id="mName"></div>
+      <span class="m-role" id="mRole"></span>
+      <div class="m-bio" id="mBio"></div>
+      <div class="m-facts" id="mFacts"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FINALE -->
+<div id="finale">
+  <div id="finale-fw"></div>
+  <div id="finale-hearts"></div>
+  <div class="finale-pets">🐕 🦮 🐕‍🦺 🐩 🐶 🐱 🐈 🌟</div>
+  <h2>"No matter where life takes us, I hope we'll continue creating memories with each other — and with every single one of our little angels — forever."</h2>
+  <button class="close-finale" onclick="closeFinale()">← back to our story</button>
+</div>
+
+<script>
+/* ── AURORA CANVAS ── */
+(function(){
+  const c=document.getElementById('canvas-bg'),ctx=c.getContext('2d');
+  let W,H,t=0;
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+  function draw(){
+    ctx.fillStyle='#06080f';ctx.fillRect(0,0,W,H);
+    [{cx:.3,cy:.35,rx:.6,ry:.25,c:'rgba(107,127,255,.065)',p:.0008},{cx:.72,cy:.62,rx:.5,ry:.22,c:'rgba(255,126,179,.05)',p:.0012},{cx:.5,cy:.5,rx:.55,ry:.3,c:'rgba(127,255,218,.04)',p:.001}]
+    .forEach(b=>{
+      const ox=Math.sin(t*b.p)*70,oy=Math.cos(t*b.p*1.3)*45;
+      const g=ctx.createRadialGradient(W*b.cx+ox,H*b.cy+oy,0,W*b.cx+ox,H*b.cy+oy,W*b.rx);
+      g.addColorStop(0,b.c);g.addColorStop(1,'transparent');
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    });
+    t++;requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── PARTICLES ── */
+(function(){
+  const p=document.getElementById('particles');
+  for(let i=0;i<150;i++){
+    const s=document.createElement('div');s.className='star';
+    const sz=Math.random()*2+.4;
+    Object.assign(s.style,{width:sz+'px',height:sz+'px',left:Math.random()*100+'vw',top:Math.random()*100+'vh','--op':Math.random()*.7+.2,'--d':(Math.random()*5+3)+'s',animationDelay:(Math.random()*6)+'s'});
+    p.appendChild(s);
+  }
+  for(let i=0;i<24;i++){
+    const f=document.createElement('div');f.className='firefly';
+    Object.assign(f.style,{left:Math.random()*100+'vw',top:(15+Math.random()*75)+'vh','--tx':(Math.random()*130-65)+'px','--ty':-(Math.random()*130+40)+'px','--tx2':(Math.random()*100-50)+'px','--ty2':-(Math.random()*170+60)+'px','--d':(10+Math.random()*10)+'s',animationDelay:(Math.random()*12)+'s'});
+    p.appendChild(f);
+  }
+})();
+
+/* ── CH3 GENERATED VISUAL ── */
+(function(){
+  const cv=document.getElementById('ch3-canvas'),wrap=document.getElementById('ch3-visual');
+  if(!cv||!wrap)return;
+  const ctx=cv.getContext('2d');
+  let W,H,t=0;
+  function resize(){W=cv.width=wrap.offsetWidth;H=cv.height=wrap.offsetHeight}
+  resize();window.addEventListener('resize',resize);
+  const stars=Array.from({length:120},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.5+.3,op:Math.random(),spd:Math.random()*.005+.002}));
+  const msgs=[{text:'You texted first',x:.25,y:.22,t:0},{text:'3:17 AM',x:.6,y:.38,t:60},{text:'Still not sleeping?',x:.3,y:.55,t:120},{text:'Not when we\'re talking',x:.55,y:.7,t:180}];
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#060816');g.addColorStop(1,'#0e1530');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    // aurora glow
+    const ag=ctx.createRadialGradient(W*.4,H*.3,0,W*.4,H*.3,W*.5);
+    ag.addColorStop(0,'rgba(107,127,255,.1)');ag.addColorStop(1,'transparent');
+    ctx.fillStyle=ag;ctx.fillRect(0,0,W,H);
+    // stars
+    stars.forEach(s=>{
+      s.op+=s.spd*(Math.random()>.5?1:-1);s.op=Math.max(.05,Math.min(1,s.op));
+      ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${s.op})`;ctx.fill();
+    });
+    // floating message bubbles
+    msgs.forEach(m=>{
+      const age=(t-m.t);if(age<0)return;
+      const alpha=Math.min(1,age/40)*Math.max(0,1-(age-180)/60);
+      const y=m.y*H-Math.max(0,age-m.t)*.08;
+      ctx.font=`300 ${Math.max(10,W*.025)}px Inter,sans-serif`;
+      const tw=ctx.measureText(m.text).width;
+      const px=m.x*W,py=y,pad=10,r=8;
+      ctx.fillStyle=`rgba(18,25,56,${alpha*.9})`;
+      ctx.strokeStyle=`rgba(201,169,110,${alpha*.3})`;ctx.lineWidth=1;
+      const bx=px-pad,by=py-18,bw=tw+pad*2,bh=28;
+      ctx.beginPath();ctx.roundRect(bx,by,bw,bh,r);ctx.fill();ctx.stroke();
+      ctx.fillStyle=`rgba(240,236,228,${alpha})`;ctx.fillText(m.text,px,py);
+    });
+    if(t>240)t=0;t++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── GATE ── */
+let gStep=0;
+function buildProg(){
+  const p=document.getElementById('gProg');p.innerHTML='';
+  for(let i=0;i<5;i++){const d=document.createElement('div');d.className='gate-dot'+(i===0?' on':'');d.id='gd'+i;p.appendChild(d);}
+}
+buildProg();
+function gotoStep(n){
+  document.getElementById('gs'+gStep).classList.remove('active');
+  document.getElementById('gd'+Math.min(gStep,4))?.classList.remove('on');
+  gStep=n;
+  document.getElementById('gs'+gStep).classList.add('active');
+  document.getElementById('gd'+Math.min(gStep,4))?.classList.add('on');
+}
+function gotoFinal(){gotoStep(5)}
+function enterSite(){document.getElementById('gate').classList.add('gone');document.body.style.overflow=''}
+function skipGate(){enterSite()}
+document.body.style.overflow='hidden';
+
+/* ── PETS DATA ── */
+const PETS=[
+  {name:'Chihuahua',breed:'Chihuahua · Boy',role:'The Tiny Guardian',img:'images/chihuahua.jpg',bio:'Small in size, enormous in personality. First to bark at the doorbell, first to claim the warmest lap in the house. Fearless in every situation, loyal beyond measure.',food:'Tiny chicken bites',born:'Add birthday ✦',trait:'Thinks he is the biggest dog in the room',memorial:false},
+  {name:'Golden',breed:'Golden Retriever',role:'The Sunshine',img:'images/golden.jpg',bio:'Believes every single person who walks through the door is their new best friend. The tail has never, not once, stopped wagging. Pure joy in dog form.',food:'Peanut butter — always',born:'Add birthday ✦',trait:'Would hug a complete stranger without hesitation',memorial:false},
+  {name:'Shepherd',breed:'German Shepherd',role:'The Protector',img:'images/GSD.jpg',bio:'Watches over everyone with quiet devotion. Fiercely loyal, endlessly patient, and somehow always knows when something is wrong before anyone else does.',food:'Beef stew on Sundays',born:'Add birthday ✦',trait:'Sits by the door until everyone is home safe',memorial:false},
+  {name:'Poodle',breed:'Toy Poodle',role:'The Diva',img:'images/poodle.jpg',bio:'Always impeccably styled. Requires admiration on a strict schedule. Has opinions about everything — including what time dinner should arrive.',food:'Cheese cubes, nothing else',born:'Add birthday ✦',trait:'Judges you silently for being five minutes late',memorial:false},
+  {name:'Corgi',breed:'Corgi',role:'The Comedian',img:'images/corgi.jpg',bio:'Stubby legs, enormous opinions, and absolutely zero chill when it comes to food. The family entertainer, completely unaware of how funny they are.',food:'Carrots — the audacity',born:'Add birthday ✦',trait:'Zooms at 11pm every single night, no exceptions',memorial:false},
+  {name:'Persian',breed:'Persian Cat',role:'The Royal',img:'images/persian.jpg',bio:'Rules the household from the highest, softest, most expensive-looking spot available. Condescends lovingly. Has never once acknowledged being called.',food:'Salmon flakes, warmed please',born:'Add birthday ✦',trait:'Never rushes. Never will.',memorial:false},
+  {name:'Ragdoll',breed:'Ragdoll Cat',role:'The Cuddler',img:'images/ragdoll.jpg',bio:'Goes completely limp the moment you pick them up. The softest soul in the house. Will follow you room to room, silently, as an act of devotion.',food:'Tuna — premium grade only',born:'Add birthday ✦',trait:'Sits on your heart, literally and figuratively',memorial:false},
+  {name:'Our Angel',breed:'Chihuahua Girl · Forever in our hearts',role:'Gone but never forgotten ✨',img:'images/chihuhua girl who die.jpg',bio:'She was the smallest one — but she filled the room with the most love. She ran the fastest, barked the loudest, and curled up the tightest. We carry her paw prints with us everywhere we go. Always will.',food:'Everything she was ever given, gratefully',born:'In our hearts forever',trait:'Taught us that love this small can be this enormous',memorial:true},
+];
+
+const grid=document.getElementById('petGrid');
+PETS.forEach(p=>{
+  const card=document.createElement('div');
+  card.className='pet-card'+(p.memorial?' memorial-card':'');
+  card.style.position='relative';
+  card.innerHTML=`${p.memorial?'<div class="memorial-badge">Forever in our hearts ✨</div>':''}
+    <img src="${p.img}" alt="${p.name}" class="pet-card-img">
+    <div class="pet-card-body">
+      <div class="pet-name">${p.name}</div>
+      <div class="pet-breed">${p.breed}</div>
+      <div class="pet-tap">Tap to meet them ✦</div>
+    </div>`;
+  card.onclick=()=>openModal(p);
+  grid.appendChild(card);
+});
+
+function openModal(p){
+  const mc=document.getElementById('modalCard');
+  mc.className='modal'+(p.memorial?' memorial-modal':'');
+  const img=document.getElementById('mImg');
+  img.src=p.img;img.alt=p.name;img.style.display='block';
+  document.getElementById('mName').textContent=p.name;
+  document.getElementById('mRole').textContent=p.role+' · '+p.breed;
+  document.getElementById('mBio').textContent=p.bio;
+  document.getElementById('mFacts').innerHTML=`
+    <div class="m-fact"><span class="flabel">Favorite food</span><span>${p.food}</span></div>
+    <div class="m-fact" style="grid-column:span 2"><span class="flabel">Known for</span><span>${p.trait}</span></div>`;
+  document.getElementById('petModal').classList.add('open');
+}
+function closeModal(){document.getElementById('petModal').classList.remove('open')}
+document.getElementById('petModal').addEventListener('click',e=>{if(e.target===document.getElementById('petModal'))closeModal()});
+
+/* ── FINALE ── */
+function startFinale(){
+  document.getElementById('finale').classList.add('active');
+  spawnHearts();spawnFW();
+}
+function closeFinale(){document.getElementById('finale').classList.remove('active')}
+function spawnHearts(){
+  const c=document.getElementById('finale-hearts');c.innerHTML='';
+  const sym=['❤️','💖','💕','💗','💝','🩷','✨','🌟'];
+  for(let i=0;i<55;i++){
+    const h=document.createElement('div');h.className='fheart';
+    h.textContent=sym[Math.floor(Math.random()*sym.length)];
+    Object.assign(h.style,{'--s':(1+Math.random()*1.4)+'rem','--x':(Math.random()*100)+'%','--d':(4+Math.random()*4)+'s','--dl':(Math.random()*5)+'s','--r':(Math.random()*40-20)+'deg'});
+    c.appendChild(h);
+  }
+}
+function spawnFW(){
+  const c=document.getElementById('finale-fw');
+  const cols=['#c9a96e','#e8c98a','#ff7eb3','#6b7fff','#7fffda','#fff','#ffb6c1'];
+  function burst(){
+    if(!document.getElementById('finale').classList.contains('active'))return;
+    const bx=15+Math.random()*70,by=8+Math.random()*55;
+    for(let i=0;i<30;i++){
+      const s=document.createElement('div');s.className='spark';
+      const a=Math.random()*Math.PI*2,r=50+Math.random()*90;
+      Object.assign(s.style,{'--x':bx+'%','--y':by+'%','--c':cols[Math.floor(Math.random()*cols.length)],'--tx':Math.cos(a)*r+'px','--ty':Math.sin(a)*r+'px','--d':(.5+Math.random()*.6)+'s','--dl':(Math.random()*.3)+'s'});
+      c.appendChild(s);setTimeout(()=>s.remove(),1200);
+    }
+    setTimeout(burst,600+Math.random()*900);
+  }
+  burst();
+}
+</script>
+</body>
+</html>
